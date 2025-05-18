@@ -43,7 +43,7 @@ export const mockSongs: Song[] = [
     artistId: "artist1",
     artistName: "The Weekend",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273e6f407c7f3a0ec98845e4431",
-    youtubeId: "4NRXx6U8ABQ",
+    youtubeId: "4NRXx6U8ABQ", // The Weeknd - Blinding Lights
     source: "youtube",
     duration: "3:22"
   },
@@ -53,7 +53,7 @@ export const mockSongs: Song[] = [
     artistId: "artist1",
     artistName: "The Weekend",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273e6f407c7f3a0ec98845e4431",
-    youtubeId: "XXYlFuWEuKI",
+    youtubeId: "XXYlFuWEuKI", // The Weeknd - Save Your Tears
     source: "youtube",
     duration: "3:35"
   },
@@ -63,8 +63,8 @@ export const mockSongs: Song[] = [
     artistId: "artist2",
     artistName: "Dua Lipa",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273bd26ede1ae69327010d49946",
-    soundcloudUrl: "https://soundcloud.com/dualipa/dont-start-now",
-    source: "soundcloud",
+    youtubeId: "oygrmJFKYZY", // Dua Lipa - Don't Start Now
+    source: "youtube", 
     duration: "3:03"
   },
   {
@@ -73,8 +73,8 @@ export const mockSongs: Song[] = [
     artistId: "artist2",
     artistName: "Dua Lipa",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273bd26ede1ae69327010d49946",
-    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-    source: "mp3",
+    youtubeId: "TUVcZfQe-Kw", // Dua Lipa - Levitating
+    source: "youtube",
     duration: "3:23"
   },
   {
@@ -83,7 +83,7 @@ export const mockSongs: Song[] = [
     artistId: "artist3",
     artistName: "Post Malone",
     albumArt: "https://i.scdn.co/image/ab67616d0000b2739478c87599550dd73bfa7e02",
-    youtubeId: "wXhTHyIgQ_U",
+    youtubeId: "wXhTHyIgQ_U", // Post Malone - Circles
     source: "youtube",
     duration: "3:35"
   },
@@ -93,8 +93,8 @@ export const mockSongs: Song[] = [
     artistId: "artist3",
     artistName: "Post Malone",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273e2e352d89826aef6dbd5ff8f",
-    soundcloudUrl: "https://soundcloud.com/postmalone/swae-lee-post-malone-sunflower",
-    source: "soundcloud",
+    youtubeId: "ApXoWvfEYVU", // Post Malone, Swae Lee - Sunflower
+    source: "youtube",
     duration: "2:38"
   },
   {
@@ -103,8 +103,8 @@ export const mockSongs: Song[] = [
     artistId: "artist4",
     artistName: "Taylor Swift",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273bb54dde68cd23e2a268ae0f5",
-    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-    source: "mp3",
+    youtubeId: "b1kbLwvqugk", // Taylor Swift - Anti-Hero
+    source: "youtube",
     duration: "3:20"
   },
   {
@@ -113,7 +113,7 @@ export const mockSongs: Song[] = [
     artistId: "artist4",
     artistName: "Taylor Swift",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273e787cffec20aa2a396a61647",
-    youtubeId: "ic8j13piAhQ",
+    youtubeId: "ic8j13piAhQ", // Taylor Swift - Cruel Summer
     source: "youtube",
     duration: "2:58"
   },
@@ -123,7 +123,7 @@ export const mockSongs: Song[] = [
     artistId: "artist5",
     artistName: "Kendrick Lamar",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273f5ba9bcbe66ae71395f4ab57",
-    youtubeId: "tvTRZJ-4EyI",
+    youtubeId: "tvTRZJ-4EyI", // Kendrick Lamar - HUMBLE.
     source: "youtube",
     duration: "2:57"
   },
@@ -133,8 +133,8 @@ export const mockSongs: Song[] = [
     artistId: "artist5",
     artistName: "Kendrick Lamar",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273f5ba9bcbe66ae71395f4ab57",
-    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
-    source: "mp3",
+    youtubeId: "Dlh-dzB2U4Y", // Kendrick Lamar - LOYALTY. ft. Rihanna
+    source: "youtube",
     duration: "3:47"
   }
 ];
@@ -147,7 +147,7 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist1",
     artistName: "Harry Styles",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273b46f74097655d7f353caab14",
-    youtubeId: "H5v3kku4y6Q",
+    youtubeId: "H5v3kku4y6Q", // Harry Styles - As It Was
     source: "youtube",
     duration: "2:47"
   },
@@ -157,8 +157,8 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist2",
     artistName: "Adele",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273a7e1965e6693e9ac44aba9e8",
-    soundcloudUrl: "https://soundcloud.com/adeleofficial/easy-on-me",
-    source: "soundcloud",
+    youtubeId: "U3ASj1L6_sY", // Adele - Easy On Me
+    source: "youtube",
     duration: "3:44"
   },
   {
@@ -167,8 +167,8 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist3",
     artistName: "Glass Animals",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273d42a27db3286b58553da5549",
-    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
-    source: "mp3",
+    youtubeId: "mRD0-GxqHVo", // Glass Animals - Heat Waves
+    source: "youtube",
     duration: "3:58"
   },
   {
@@ -177,7 +177,7 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist4",
     artistName: "Ed Sheeran",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273a9473937e8f0a8e54fab45ce",
-    youtubeId: "orJSJGHjBLI",
+    youtubeId: "orJSJGHjBLI", // Ed Sheeran - Bad Habits
     source: "youtube",
     duration: "3:51"
   },
@@ -187,8 +187,8 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist5",
     artistName: "The Kid LAROI, Justin Bieber",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273229d54d32609196521e05e5e",
-    soundcloudUrl: "https://soundcloud.com/thekidlaroi/stay",
-    source: "soundcloud",
+    youtubeId: "kTJczUoc26U", // The Kid LAROI, Justin Bieber - STAY
+    source: "youtube",
     duration: "2:21"
   },
   {
@@ -197,8 +197,8 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist6",
     artistName: "Olivia Rodrigo",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273a91c10fe9472d9bd89802570",
-    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
-    source: "mp3",
+    youtubeId: "gNi_6U5Pm_o", // Olivia Rodrigo - good 4 u
+    source: "youtube",
     duration: "2:58"
   }
 ];

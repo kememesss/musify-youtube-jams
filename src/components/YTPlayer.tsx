@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import { usePlayer } from "../contexts/PlayerContext";
 import { PlaybackError } from "../types/music";
@@ -34,19 +33,35 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
     soundcloud: false
   });
   const [playbackError, setPlaybackError] = useState<PlaybackError | null>(null);
+  const [ytApiLoading, setYtApiLoading] = useState(false);
 
   // Load YouTube iframe API
   useEffect(() => {
-    if (!apiLoaded.youtube) {
+    if (!apiLoaded.youtube && !ytApiLoading) {
+      setYtApiLoading(true);
+      
+      // Check if the API is already loaded
+      if (window.YT && window.YT.Player) {
+        setApiLoaded(prev => ({ ...prev, youtube: true }));
+        console.log("YouTube API was already loaded");
+        return;
+      }
+      
       // Load YouTube API script
       const tag = document.createElement('script');
       tag.src = 'https://www.youtube.com/iframe_api';
-      const firstScriptTag = document.getElementsByTagName('script')[0];
-      firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
+      tag.id = 'youtube-api-script';
+      
+      // Only add if not already in the document
+      if (!document.getElementById('youtube-api-script')) {
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
+      }
 
       // Define callback when API is ready
       window.onYouTubeIframeAPIReady = () => {
         setApiLoaded(prev => ({ ...prev, youtube: true }));
+        setYtApiLoading(false);
         console.log("YouTube API loaded successfully");
       };
     }
@@ -103,14 +118,36 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
   useEffect(() => {
     if (!currentSong) return;
     cleanupPlayers();
+    
+    console.log("Current song changed:", currentSong);
+    console.log("API loaded state:", apiLoaded);
 
     switch (currentSong.source) {
       case 'youtube':
         if (currentSong.youtubeId) {
           if (apiLoaded.youtube && playerRef.current) {
+            console.log("Creating YouTube player for:", currentSong.youtubeId);
             createYouTubePlayer(currentSong.youtubeId);
           } else if (!apiLoaded.youtube) {
-            handlePlaybackError('youtube', 'YouTube API not loaded yet. Please try again in a moment.');
+            console.log("YouTube API not loaded yet, waiting...");
+            // Set a timeout to check again
+            const checkInterval = setInterval(() => {
+              if (apiLoaded.youtube) {
+                clearInterval(checkInterval);
+                if (currentSong && currentSong.youtubeId) {
+                  console.log("YouTube API now loaded, creating player");
+                  createYouTubePlayer(currentSong.youtubeId);
+                }
+              }
+            }, 1000);
+            
+            // Clear interval after 10 seconds to prevent infinite checking
+            setTimeout(() => {
+              clearInterval(checkInterval);
+              if (!apiLoaded.youtube) {
+                handlePlaybackError('youtube', 'YouTube API failed to load. Please refresh the page and try again.');
+              }
+            }, 10000);
           }
         } else {
           handlePlaybackError('youtube', 'YouTube ID missing for this song');
@@ -166,6 +203,7 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
       switch (currentSong.source) {
         case 'youtube':
           if (ytPlayerRef.current) {
+            console.log("YouTube player state change, isPlaying:", isPlaying);
             if (isPlaying) {
               ytPlayerRef.current.playVideo();
             } else {
@@ -237,16 +275,31 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
 
   // Create YouTube player
   const createYouTubePlayer = (videoId: string) => {
-    if (!playerRef.current || !window.YT || !window.YT.Player) {
-      setTimeout(() => createYouTubePlayer(videoId), 1000); // Retry after 1 second
+    if (!playerRef.current) {
+      console.error("Player container ref is null");
+      return;
+    }
+    
+    if (!window.YT || !window.YT.Player) {
+      console.log("YouTube API not fully loaded, retrying in 1 second");
+      setTimeout(() => createYouTubePlayer(videoId), 1000);
       return;
     }
     
     try {
-      // Clear the player container first
-      playerRef.current.innerHTML = '';
+      console.log("Creating YouTube player with videoId:", videoId);
       
-      ytPlayerRef.current = new window.YT.Player(playerRef.current, {
+      // Clear the player container first
+      if (playerRef.current.firstChild) {
+        playerRef.current.innerHTML = '';
+      }
+      
+      // Create a div element to host the iframe
+      const playerDiv = document.createElement('div');
+      playerDiv.id = 'youtube-player-container';
+      playerRef.current.appendChild(playerDiv);
+      
+      ytPlayerRef.current = new window.YT.Player('youtube-player-container', {
         height: '100%',
         width: '100%',
         videoId: videoId,
@@ -259,15 +312,21 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
           loop: isLooping ? 1 : 0,
           modestbranding: 1,
           rel: 0,
-          showinfo: 0
+          showinfo: 0,
+          origin: window.location.origin
         },
         events: {
           onReady: (event: any) => {
+            console.log("YouTube player ready");
             event.target.setVolume(volume);
-            if (isPlaying) event.target.playVideo();
+            if (isPlaying) {
+              console.log("Auto-playing YouTube video");
+              event.target.playVideo();
+            }
             toast.success(`Now playing: ${currentSong?.title}`);
           },
           onStateChange: (event: any) => {
+            console.log("YouTube player state changed to:", event.data);
             // When video ends
             if (event.data === window.YT.PlayerState.ENDED) {
               if (isLooping) {
@@ -278,15 +337,35 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
             }
           },
           onError: (event: any) => {
-            handlePlaybackError('youtube', 'YouTube player error', event.data);
-            playNext();
+            console.error("YouTube player error:", event.data);
+            handlePlaybackError('youtube', `YouTube player error: ${getYouTubeErrorMessage(event.data)}`, event.data);
+            setTimeout(() => playNext(), 3000);
           }
         }
       });
+      
+      console.log("YouTube player initialized");
     } catch (error) {
       console.error("Error creating YouTube player:", error);
       handlePlaybackError('youtube', 'Error creating YouTube player');
       playNext();
+    }
+  };
+  
+  // Helper function to get more descriptive YouTube error messages
+  const getYouTubeErrorMessage = (errorCode: number): string => {
+    switch(errorCode) {
+      case 2:
+        return "Invalid parameter in the request. Please try a different song.";
+      case 5:
+        return "The requested content cannot be played in HTML5 player or another error related to the HTML5 player has occurred.";
+      case 100:
+        return "The video requested was not found. This error occurs when a video has been removed or marked as private.";
+      case 101:
+      case 150:
+        return "The owner of the requested video does not allow it to be played in embedded players.";
+      default:
+        return `Unknown error (code: ${errorCode})`;
     }
   };
 
@@ -428,7 +507,7 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
             </div>
           )}
           {playbackError && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-musify-darker bg-opacity-80 text-red-400 p-4">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-musify-darker bg-opacity-80 text-red-400 p-4 z-10">
               <p className="font-medium">Playback Error</p>
               <p className="text-sm mt-2 text-center">{playbackError.message}</p>
             </div>
