@@ -1,9 +1,10 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import { usePlayer } from "../contexts/PlayerContext";
-import { Heart, Pause, Play, Repeat, Shuffle } from "lucide-react";
+import { Heart, Pause, Play, Repeat, Shuffle, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Slider } from "@/components/ui/slider";
+import { toast } from "@/components/ui/sonner";
 
 const PlayerControls: React.FC = () => {
   const { 
@@ -23,6 +24,8 @@ const PlayerControls: React.FC = () => {
   } = usePlayer();
 
   const [sourceIcon, setSourceIcon] = useState<string>("");
+  const [isMuted, setIsMuted] = useState<boolean>(false);
+  const prevVolume = useRef<number>(volume);
   
   // Set source icon based on current song source
   useEffect(() => {
@@ -48,6 +51,27 @@ const PlayerControls: React.FC = () => {
         setSourceIcon("");
     }
   }, [currentSong]);
+
+  // Handle mute/unmute
+  const toggleMute = () => {
+    if (isMuted) {
+      setVolume(prevVolume.current);
+      setIsMuted(false);
+    } else {
+      prevVolume.current = volume;
+      setVolume(0);
+      setIsMuted(true);
+    }
+  };
+
+  // Handle volume change
+  useEffect(() => {
+    if (volume === 0) {
+      setIsMuted(true);
+    } else if (isMuted && volume > 0) {
+      setIsMuted(false);
+    }
+  }, [volume]);
   
   return (
     <div className="flex flex-col w-full md:flex-row items-center justify-between gap-3 px-4 py-3 bg-musify-darker rounded-lg border border-musify-light/20">
@@ -80,6 +104,7 @@ const PlayerControls: React.FC = () => {
                   "p-2 rounded-full hover:bg-musify-light/20 transition-colors",
                   isShuffle ? "text-musify-purple" : "text-gray-400"
                 )}
+                title="Toggle Shuffle"
               >
                 <Shuffle className="h-4 w-4" />
               </button>
@@ -87,6 +112,7 @@ const PlayerControls: React.FC = () => {
               <button
                 onClick={playPrevious}
                 className="p-2 rounded-full hover:bg-musify-light/20 transition-colors"
+                title="Previous Song"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M19 20L9 12L19 4V20Z" fill="currentColor" />
@@ -97,6 +123,7 @@ const PlayerControls: React.FC = () => {
               <button
                 onClick={playPause}
                 className="p-3 bg-white rounded-full hover:bg-gray-200 text-black transition-colors"
+                title={isPlaying ? "Pause" : "Play"}
               >
                 {isPlaying ? (
                   <Pause className="h-5 w-5" />
@@ -108,6 +135,7 @@ const PlayerControls: React.FC = () => {
               <button
                 onClick={playNext}
                 className="p-2 rounded-full hover:bg-musify-light/20 transition-colors"
+                title="Next Song"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M5 4L15 12L5 20V4Z" fill="currentColor" />
@@ -121,6 +149,7 @@ const PlayerControls: React.FC = () => {
                   "p-2 rounded-full hover:bg-musify-light/20 transition-colors",
                   isLooping ? "text-musify-purple" : "text-gray-400"
                 )}
+                title="Toggle Loop"
               >
                 <Repeat className="h-4 w-4" />
               </button>
@@ -142,14 +171,23 @@ const PlayerControls: React.FC = () => {
                 "p-2 rounded-full hover:bg-musify-light/20 transition-colors",
                 currentSong && isLiked(currentSong.id) ? "text-red-500" : "text-gray-400"
               )}
+              title="Like Song"
             >
               <Heart className={cn("h-4 w-4", currentSong && isLiked(currentSong.id) ? "fill-current" : "")} />
             </button>
             
             <div className="flex items-center gap-2 w-32">
-              <svg className="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M5.889 16H2a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h3.889l5.294-4.332a.5.5 0 0 1 .817.387v15.89a.5.5 0 0 1-.817.387L5.89 16zm13.517 4.134l-1.416-1.416A8.978 8.978 0 0 0 21 12a8.982 8.982 0 0 0-3.304-6.968l1.42-1.42A10.976 10.976 0 0 1 23 12c0 3.223-1.386 6.122-3.594 8.134zm-3.543-3.543l-1.422-1.422A3.993 3.993 0 0 0 16 12c0-1.43-.75-2.68-1.87-3.392l1.425-1.425A5.985 5.985 0 0 1 18 12c0 1.842-.83 3.49-2.137 4.591z" fill="currentColor" />
-              </svg>
+              <button
+                onClick={toggleMute}
+                className="text-gray-400 hover:text-white"
+                title={isMuted ? "Unmute" : "Mute"}
+              >
+                {isMuted ? (
+                  <VolumeX className="h-4 w-4" />
+                ) : (
+                  <Volume2 className="h-4 w-4" />
+                )}
+              </button>
               <Slider
                 value={[volume]}
                 min={0}

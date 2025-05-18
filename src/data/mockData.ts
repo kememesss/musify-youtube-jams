@@ -73,7 +73,7 @@ export const mockSongs: Song[] = [
     artistId: "artist2",
     artistName: "Dua Lipa",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273bd26ede1ae69327010d49946",
-    mp3Url: "https://www.fesliyanstudios.com/play-mp3/387",
+    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
     source: "mp3",
     duration: "3:23"
   },
@@ -103,7 +103,7 @@ export const mockSongs: Song[] = [
     artistId: "artist4",
     artistName: "Taylor Swift",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273bb54dde68cd23e2a268ae0f5",
-    mp3Url: "https://www.fesliyanstudios.com/play-mp3/6695",
+    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
     source: "mp3",
     duration: "3:20"
   },
@@ -133,7 +133,7 @@ export const mockSongs: Song[] = [
     artistId: "artist5",
     artistName: "Kendrick Lamar",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273f5ba9bcbe66ae71395f4ab57",
-    mp3Url: "https://www.fesliyanstudios.com/play-mp3/15857",
+    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
     source: "mp3",
     duration: "3:47"
   }
@@ -167,7 +167,7 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist3",
     artistName: "Glass Animals",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273d42a27db3286b58553da5549",
-    mp3Url: "https://www.fesliyanstudios.com/play-mp3/6260",
+    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
     source: "mp3",
     duration: "3:58"
   },
@@ -197,7 +197,7 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist6",
     artistName: "Olivia Rodrigo",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273a91c10fe9472d9bd89802570",
-    mp3Url: "https://www.fesliyanstudios.com/play-mp3/6682",
+    mp3Url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
     source: "mp3",
     duration: "2:58"
   }

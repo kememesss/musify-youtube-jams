@@ -1,6 +1,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { usePlayer } from "../contexts/PlayerContext";
+import { PlaybackError } from "../types/music";
+import { toast } from "@/components/ui/sonner";
 
 interface YTPlayerProps {
   visible?: boolean;
@@ -31,6 +33,7 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
     youtube: false,
     soundcloud: false
   });
+  const [playbackError, setPlaybackError] = useState<PlaybackError | null>(null);
 
   // Load YouTube iframe API
   useEffect(() => {
@@ -44,6 +47,7 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
       // Define callback when API is ready
       window.onYouTubeIframeAPIReady = () => {
         setApiLoaded(prev => ({ ...prev, youtube: true }));
+        console.log("YouTube API loaded successfully");
       };
     }
 
@@ -53,6 +57,7 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
       scTag.src = 'https://w.soundcloud.com/player/api.js';
       scTag.onload = () => {
         setApiLoaded(prev => ({ ...prev, soundcloud: true }));
+        console.log("SoundCloud API loaded successfully");
       };
       const firstScriptTag = document.getElementsByTagName('script')[0];
       firstScriptTag.parentNode?.insertBefore(scTag, firstScriptTag);
@@ -65,6 +70,8 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
   }, []);
 
   const cleanupPlayers = () => {
+    setPlaybackError(null);
+    
     if (ytPlayerRef.current) {
       try {
         ytPlayerRef.current.destroy();
@@ -102,9 +109,11 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
         if (currentSong.youtubeId) {
           if (apiLoaded.youtube && playerRef.current) {
             createYouTubePlayer(currentSong.youtubeId);
+          } else if (!apiLoaded.youtube) {
+            handlePlaybackError('youtube', 'YouTube API not loaded yet. Please try again in a moment.');
           }
         } else {
-          console.error("YouTube ID missing for song:", currentSong.title);
+          handlePlaybackError('youtube', 'YouTube ID missing for this song');
           playNext();
         }
         break;
@@ -113,8 +122,10 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
         if (currentSong.soundcloudUrl && apiLoaded.soundcloud && playerRef.current) {
           createSoundCloudPlayer(currentSong.soundcloudUrl);
         } else if (!currentSong.soundcloudUrl) {
-          console.error("SoundCloud URL missing for song:", currentSong.title);
+          handlePlaybackError('soundcloud', 'SoundCloud URL missing for this song');
           playNext();
+        } else if (!apiLoaded.soundcloud) {
+          handlePlaybackError('soundcloud', 'SoundCloud API not loaded yet. Please try again in a moment.');
         }
         break;
 
@@ -122,26 +133,34 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
         if (currentSong.mp3Url) {
           createAudioPlayer(currentSong.mp3Url);
         } else {
-          console.error("MP3 URL missing for song:", currentSong.title);
+          handlePlaybackError('mp3', 'MP3 URL missing for this song');
           playNext();
         }
         break;
 
       case 'spotify':
-        console.log("Spotify playback not implemented yet");
-        // For now, we'll just move to the next song if we encounter a Spotify track
-        playNext();
+        handlePlaybackError('spotify', 'Spotify playback is not implemented yet');
+        setTimeout(() => {
+          toast.info('Spotify playback requires premium account. Skipping to next song.');
+          playNext();
+        }, 1000);
         break;
 
       default:
-        console.error("Unknown source type:", currentSong.source);
+        handlePlaybackError('youtube', `Unknown source type: ${currentSong.source}`);
         playNext();
     }
   }, [currentSong, apiLoaded.youtube, apiLoaded.soundcloud]);
 
+  const handlePlaybackError = (source: PlaybackError['source'], message: string, code?: string | number) => {
+    setPlaybackError({ source, message, code });
+    toast.error(`Playback error: ${message}`);
+    console.error(`Playback error [${source}]:`, message, code ? `Code: ${code}` : '');
+  };
+
   // Handle play/pause
   useEffect(() => {
-    if (!currentSong) return;
+    if (!currentSong || playbackError) return;
 
     try {
       switch (currentSong.source) {
@@ -168,7 +187,13 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
         case 'mp3':
           if (audioRef.current) {
             if (isPlaying) {
-              audioRef.current.play();
+              const playPromise = audioRef.current.play();
+              if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                  console.error("Audio play error:", error);
+                  handlePlaybackError('mp3', 'Error playing audio file');
+                });
+              }
             } else {
               audioRef.current.pause();
             }
@@ -177,12 +202,13 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
       }
     } catch (error) {
       console.error("Error controlling player:", error);
+      handlePlaybackError(currentSong.source, 'Error controlling player');
     }
-  }, [isPlaying, currentSong]);
+  }, [isPlaying, currentSong, playbackError]);
 
   // Handle volume change
   useEffect(() => {
-    if (!currentSong) return;
+    if (!currentSong || playbackError) return;
     
     try {
       switch (currentSong.source) {
@@ -207,13 +233,19 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
     } catch (error) {
       console.error("Error setting volume:", error);
     }
-  }, [volume, currentSong]);
+  }, [volume, currentSong, playbackError]);
 
   // Create YouTube player
   const createYouTubePlayer = (videoId: string) => {
-    if (!playerRef.current || !window.YT || !window.YT.Player) return;
+    if (!playerRef.current || !window.YT || !window.YT.Player) {
+      setTimeout(() => createYouTubePlayer(videoId), 1000); // Retry after 1 second
+      return;
+    }
     
     try {
+      // Clear the player container first
+      playerRef.current.innerHTML = '';
+      
       ytPlayerRef.current = new window.YT.Player(playerRef.current, {
         height: '100%',
         width: '100%',
@@ -233,6 +265,7 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
           onReady: (event: any) => {
             event.target.setVolume(volume);
             if (isPlaying) event.target.playVideo();
+            toast.success(`Now playing: ${currentSong?.title}`);
           },
           onStateChange: (event: any) => {
             // When video ends
@@ -245,19 +278,24 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
             }
           },
           onError: (event: any) => {
-            console.error("YouTube player error:", event.data);
+            handlePlaybackError('youtube', 'YouTube player error', event.data);
             playNext();
           }
         }
       });
     } catch (error) {
       console.error("Error creating YouTube player:", error);
+      handlePlaybackError('youtube', 'Error creating YouTube player');
+      playNext();
     }
   };
 
   // Create SoundCloud player
   const createSoundCloudPlayer = (soundcloudUrl: string) => {
-    if (!playerRef.current || !window.SC) return;
+    if (!playerRef.current || !window.SC) {
+      setTimeout(() => createSoundCloudPlayer(soundcloudUrl), 1000); // Retry after 1 second
+      return;
+    }
 
     try {
       // Clear the player container first
@@ -279,6 +317,7 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
         if (isPlaying) {
           soundcloudPlayerRef.current.play();
         }
+        toast.success(`Now playing: ${currentSong?.title}`);
       });
       
       soundcloudPlayerRef.current.bind(window.SC.Widget.Events.FINISH, () => {
@@ -291,11 +330,13 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
       });
       
       soundcloudPlayerRef.current.bind(window.SC.Widget.Events.ERROR, () => {
-        console.error("SoundCloud player error");
+        handlePlaybackError('soundcloud', 'SoundCloud player error');
         playNext();
       });
     } catch (error) {
       console.error("Error creating SoundCloud player:", error);
+      handlePlaybackError('soundcloud', 'Error creating SoundCloud player');
+      playNext();
     }
   };
 
@@ -314,21 +355,32 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
       audio.volume = volume / 100;
       
       if (isPlaying) {
-        audio.play();
+        audio.play().catch(error => {
+          console.error("Audio play error:", error);
+          handlePlaybackError('mp3', 'Error playing audio file');
+        });
       }
       
       // Handle audio events
+      audio.addEventListener('playing', () => {
+        toast.success(`Now playing: ${currentSong?.title}`);
+      });
+      
       audio.addEventListener('ended', () => {
         if (isLooping) {
           audio.currentTime = 0;
-          audio.play();
+          audio.play().catch(error => {
+            console.error("Audio replay error:", error);
+            handlePlaybackError('mp3', 'Error replaying audio file');
+          });
         } else {
           playNext();
         }
       });
       
-      audio.addEventListener('error', () => {
-        console.error("Audio player error");
+      audio.addEventListener('error', (e) => {
+        console.error("Audio player error:", e);
+        handlePlaybackError('mp3', 'Audio player error');
         playNext();
       });
       
@@ -355,6 +407,8 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
       playerRef.current.appendChild(audio);
     } catch (error) {
       console.error("Error creating audio player:", error);
+      handlePlaybackError('mp3', 'Error creating audio player');
+      playNext();
     }
   };
 
@@ -371,6 +425,12 @@ const YTPlayer: React.FC<YTPlayerProps> = ({ visible = true }) => {
           {!currentSong && (
             <div className="absolute inset-0 flex items-center justify-center bg-musify-darker text-gray-400">
               No song selected
+            </div>
+          )}
+          {playbackError && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-musify-darker bg-opacity-80 text-red-400 p-4">
+              <p className="font-medium">Playback Error</p>
+              <p className="text-sm mt-2 text-center">{playbackError.message}</p>
             </div>
           )}
         </>

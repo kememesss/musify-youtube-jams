@@ -40,3 +40,9 @@ export type PlayerState = {
   isShuffle: boolean;
   volume: number;
 };
+
+export interface PlaybackError {
+  source: "youtube" | "soundcloud" | "spotify" | "mp3";
+  message: string;
+  code?: string | number;
+}
