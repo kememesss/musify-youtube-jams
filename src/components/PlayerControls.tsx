@@ -1,5 +1,5 @@
 
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { usePlayer } from "../contexts/PlayerContext";
 import { Heart, Pause, Play, Repeat, Shuffle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,33 @@ const PlayerControls: React.FC = () => {
     toggleLike,
     isLiked
   } = usePlayer();
+
+  const [sourceIcon, setSourceIcon] = useState<string>("");
+  
+  // Set source icon based on current song source
+  useEffect(() => {
+    if (!currentSong) {
+      setSourceIcon("");
+      return;
+    }
+    
+    switch (currentSong.source) {
+      case 'youtube':
+        setSourceIcon("YT");
+        break;
+      case 'soundcloud':
+        setSourceIcon("SC");
+        break;
+      case 'spotify':
+        setSourceIcon("SP");
+        break;
+      case 'mp3':
+        setSourceIcon("MP3");
+        break;
+      default:
+        setSourceIcon("");
+    }
+  }, [currentSong]);
   
   return (
     <div className="flex flex-col w-full md:flex-row items-center justify-between gap-3 px-4 py-3 bg-musify-darker rounded-lg border border-musify-light/20">
@@ -33,7 +60,14 @@ const PlayerControls: React.FC = () => {
               className="h-12 w-12 object-cover rounded"
             />
             <div className="text-left overflow-hidden">
-              <h4 className="text-sm font-medium truncate">{currentSong.title}</h4>
+              <div className="flex items-center gap-2">
+                <h4 className="text-sm font-medium truncate">{currentSong.title}</h4>
+                {sourceIcon && (
+                  <span className="inline-block px-1.5 py-0.5 bg-musify-light/20 rounded text-xs font-medium">
+                    {sourceIcon}
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-gray-400 truncate">{currentSong.artistName}</p>
             </div>
           </div>

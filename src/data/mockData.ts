@@ -44,6 +44,7 @@ export const mockSongs: Song[] = [
     artistName: "The Weekend",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273e6f407c7f3a0ec98845e4431",
     youtubeId: "4NRXx6U8ABQ",
+    source: "youtube",
     duration: "3:22"
   },
   {
@@ -53,6 +54,7 @@ export const mockSongs: Song[] = [
     artistName: "The Weekend",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273e6f407c7f3a0ec98845e4431",
     youtubeId: "XXYlFuWEuKI",
+    source: "youtube",
     duration: "3:35"
   },
   {
@@ -61,7 +63,8 @@ export const mockSongs: Song[] = [
     artistId: "artist2",
     artistName: "Dua Lipa",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273bd26ede1ae69327010d49946",
-    youtubeId: "oygrmJFKYZY",
+    soundcloudUrl: "https://soundcloud.com/dualipa/dont-start-now",
+    source: "soundcloud",
     duration: "3:03"
   },
   {
@@ -70,7 +73,8 @@ export const mockSongs: Song[] = [
     artistId: "artist2",
     artistName: "Dua Lipa",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273bd26ede1ae69327010d49946",
-    youtubeId: "TUVcZfQe-Kw",
+    mp3Url: "https://www.fesliyanstudios.com/play-mp3/387",
+    source: "mp3",
     duration: "3:23"
   },
   {
@@ -80,6 +84,7 @@ export const mockSongs: Song[] = [
     artistName: "Post Malone",
     albumArt: "https://i.scdn.co/image/ab67616d0000b2739478c87599550dd73bfa7e02",
     youtubeId: "wXhTHyIgQ_U",
+    source: "youtube",
     duration: "3:35"
   },
   {
@@ -88,7 +93,8 @@ export const mockSongs: Song[] = [
     artistId: "artist3",
     artistName: "Post Malone",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273e2e352d89826aef6dbd5ff8f",
-    youtubeId: "ApXoWvfEYVU",
+    soundcloudUrl: "https://soundcloud.com/postmalone/swae-lee-post-malone-sunflower",
+    source: "soundcloud",
     duration: "2:38"
   },
   {
@@ -97,7 +103,8 @@ export const mockSongs: Song[] = [
     artistId: "artist4",
     artistName: "Taylor Swift",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273bb54dde68cd23e2a268ae0f5",
-    youtubeId: "b1kbLwvqugk",
+    mp3Url: "https://www.fesliyanstudios.com/play-mp3/6695",
+    source: "mp3",
     duration: "3:20"
   },
   {
@@ -107,6 +114,7 @@ export const mockSongs: Song[] = [
     artistName: "Taylor Swift",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273e787cffec20aa2a396a61647",
     youtubeId: "ic8j13piAhQ",
+    source: "youtube",
     duration: "2:58"
   },
   {
@@ -116,6 +124,7 @@ export const mockSongs: Song[] = [
     artistName: "Kendrick Lamar",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273f5ba9bcbe66ae71395f4ab57",
     youtubeId: "tvTRZJ-4EyI",
+    source: "youtube",
     duration: "2:57"
   },
   {
@@ -124,7 +133,8 @@ export const mockSongs: Song[] = [
     artistId: "artist5",
     artistName: "Kendrick Lamar",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273f5ba9bcbe66ae71395f4ab57",
-    youtubeId: "Dlh-dzB2U4Y",
+    mp3Url: "https://www.fesliyanstudios.com/play-mp3/15857",
+    source: "mp3",
     duration: "3:47"
   }
 ];
@@ -138,6 +148,7 @@ export const recommendedSongs: Song[] = [
     artistName: "Harry Styles",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273b46f74097655d7f353caab14",
     youtubeId: "H5v3kku4y6Q",
+    source: "youtube",
     duration: "2:47"
   },
   {
@@ -146,7 +157,8 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist2",
     artistName: "Adele",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273a7e1965e6693e9ac44aba9e8",
-    youtubeId: "U3ASj1L6_sY",
+    soundcloudUrl: "https://soundcloud.com/adeleofficial/easy-on-me",
+    source: "soundcloud",
     duration: "3:44"
   },
   {
@@ -155,7 +167,8 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist3",
     artistName: "Glass Animals",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273d42a27db3286b58553da5549",
-    youtubeId: "mRD0-GxqHVo",
+    mp3Url: "https://www.fesliyanstudios.com/play-mp3/6260",
+    source: "mp3",
     duration: "3:58"
   },
   {
@@ -165,6 +178,7 @@ export const recommendedSongs: Song[] = [
     artistName: "Ed Sheeran",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273a9473937e8f0a8e54fab45ce",
     youtubeId: "orJSJGHjBLI",
+    source: "youtube",
     duration: "3:51"
   },
   {
@@ -173,7 +187,8 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist5",
     artistName: "The Kid LAROI, Justin Bieber",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273229d54d32609196521e05e5e",
-    youtubeId: "kTJczUoc26U",
+    soundcloudUrl: "https://soundcloud.com/thekidlaroi/stay",
+    source: "soundcloud",
     duration: "2:21"
   },
   {
@@ -182,7 +197,8 @@ export const recommendedSongs: Song[] = [
     artistId: "recArtist6",
     artistName: "Olivia Rodrigo",
     albumArt: "https://i.scdn.co/image/ab67616d0000b273a91c10fe9472d9bd89802570",
-    youtubeId: "gNi_6U5Pm_o",
+    mp3Url: "https://www.fesliyanstudios.com/play-mp3/6682",
+    source: "mp3",
     duration: "2:58"
   }
 ];

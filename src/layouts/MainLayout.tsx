@@ -15,7 +15,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       <main className="flex-1 container mx-auto px-4 py-6">
         {children}
       </main>
-      <div className="sticky bottom-0 left-0 right-0 z-50 p-2 bg-musify-dark/90 backdrop-blur-md">
+      <div className="sticky bottom-0 left-0 right-0 z-50 p-3 bg-musify-dark/95 backdrop-blur-md">
         <PlayerControls />
       </div>
       <Footer />

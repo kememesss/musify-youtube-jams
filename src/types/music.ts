@@ -12,7 +12,11 @@ export interface Song {
   artistId: string;
   artistName: string;
   albumArt: string;
-  youtubeId: string;
+  youtubeId?: string;
+  soundcloudUrl?: string;
+  spotifyId?: string;
+  mp3Url?: string;
+  source: "youtube" | "soundcloud" | "spotify" | "mp3";
   duration?: string;
 }
 
