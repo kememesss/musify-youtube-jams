@@ -4,7 +4,7 @@ import { usePlayer } from "../contexts/PlayerContext";
 import { Heart, Pause, Play, Repeat, Shuffle, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Slider } from "@/components/ui/slider";
-import { toast } from "@/components/ui/sonner";
+import { formatTime, seekTo, useProgress } from "@/player/engineBridge";
 
 const PlayerControls: React.FC = () => {
   const { 
@@ -23,8 +23,9 @@ const PlayerControls: React.FC = () => {
     isLiked
   } = usePlayer();
 
+  const { position, duration } = useProgress();
+  const [scrub, setScrub] = useState<number | null>(null);
   const [sourceIcon, setSourceIcon] = useState<string>("");
-  const [isMuted, setIsMuted] = useState<boolean>(false);
   const prevVolume = useRef<number>(volume);
   
   // Set source icon based on current song source
@@ -52,27 +53,17 @@ const PlayerControls: React.FC = () => {
     }
   }, [currentSong]);
 
-  // Handle mute/unmute
+  // Muted is simply volume 0; remember the last audible level to restore it.
+  const isMuted = volume === 0;
   const toggleMute = () => {
     if (isMuted) {
-      setVolume(prevVolume.current);
-      setIsMuted(false);
+      setVolume(prevVolume.current || 80);
     } else {
       prevVolume.current = volume;
       setVolume(0);
-      setIsMuted(true);
     }
   };
 
-  // Handle volume change
-  useEffect(() => {
-    if (volume === 0) {
-      setIsMuted(true);
-    } else if (isMuted && volume > 0) {
-      setIsMuted(false);
-    }
-  }, [volume]);
-  
   return (
     <div className="flex flex-col w-full md:flex-row items-center justify-between gap-3 px-4 py-3 bg-musify-darker rounded-lg border border-musify-light/20">
       {currentSong ? (
@@ -156,11 +147,27 @@ const PlayerControls: React.FC = () => {
             </div>
             
             <div className="w-full max-w-md flex items-center gap-2 px-2">
-              <span className="text-xs text-gray-400">0:00</span>
-              <div className="w-full bg-musify-light/30 rounded-full h-1">
-                <div className="bg-musify-purple h-1 rounded-full w-0"></div>
-              </div>
-              <span className="text-xs text-gray-400">{currentSong.duration}</span>
+              <span className="w-10 text-right text-xs tabular-nums text-gray-400">
+                {formatTime(scrub ?? position)}
+              </span>
+              <Slider
+                value={[scrub ?? position]}
+                min={0}
+                max={duration || 1}
+                step={1}
+                disabled={!duration}
+                onValueChange={(v) => setScrub(v[0])}
+                onValueCommit={(v) => {
+                  seekTo(v[0]);
+                  // Radix fires commit *before* change for keyboard input; clear after it.
+                  queueMicrotask(() => setScrub(null));
+                }}
+                className="w-full"
+                aria-label="Seek"
+              />
+              <span className="w-10 text-xs tabular-nums text-gray-400">
+                {duration ? formatTime(duration) : currentSong.duration ?? "0:00"}
+              </span>
             </div>
           </div>
 

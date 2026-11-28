@@ -15,7 +15,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const Navbar: React.FC = () => {
-  const { isAuthenticated, isVisitor, user, logout } = useAuth();
+  const { isAuthenticated, isVisitor, accounts, configured, linkYouTube, linkSpotify, unlink, logout } = useAuth();
+  const badges = [
+    accounts.youtube && "YouTube",
+    accounts.spotify && (accounts.spotify.tier === "premium" ? "Spotify Premium" : "Spotify Free"),
+  ].filter(Boolean) as string[];
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -78,47 +82,56 @@ const Navbar: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            {isAuthenticated ? (
+            {isAuthenticated || isVisitor ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="relative h-9 w-9 rounded-full bg-musify-light/30 text-white"
+                    className="h-9 gap-2 rounded-full bg-musify-light/30 px-3 text-xs text-white"
                   >
-                    <span className="sr-only">User menu</span>
-                    {user?.username?.charAt(0).toUpperCase() || "U"}
+                    {badges.length ? badges.join(" + ") : "Guest"}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end">
+                <DropdownMenuContent className="w-72" align="end">
                   <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">
-                        {user?.username}
-                      </p>
-                      <p className="text-xs leading-none text-muted-foreground">
-                        {user?.email}
-                      </p>
-                    </div>
+                    <p className="text-sm font-medium">Linked accounts</p>
+                    <p className="text-xs text-muted-foreground">
+                      Ads come from YouTube and Spotify for free accounts. Musify doesn't add any.
+                    </p>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => navigate("/library")}>
-                    My Library
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate("/liked-songs")}>
-                    Liked Songs
-                  </DropdownMenuItem>
+                  {accounts.youtube ? (
+                    <DropdownMenuItem onClick={() => unlink("youtube")}>
+                      <span className="flex-1 truncate">YouTube: {accounts.youtube.profile.displayName}</span>
+                      <span className="text-xs text-muted-foreground">Unlink</span>
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem disabled={!configured.youtube} onClick={() => void linkYouTube()}>
+                      Link YouTube
+                    </DropdownMenuItem>
+                  )}
+                  {accounts.spotify ? (
+                    <DropdownMenuItem onClick={() => unlink("spotify")}>
+                      <span className="flex-1 truncate">
+                        Spotify {accounts.spotify.tier === "premium" ? "Premium" : "Free"}:{" "}
+                        {accounts.spotify.profile.displayName}
+                      </span>
+                      <span className="text-xs text-muted-foreground">Unlink</span>
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem disabled={!configured.spotify} onClick={() => void linkSpotify()}>
+                      Link Spotify
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={logout}>Log out</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/library")}>My Library</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/liked-songs")}>Liked Songs</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout}>
+                    {isAuthenticated ? "Unlink all & sign out" : "Leave guest mode"}
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) : isVisitor ? (
-              <Button
-                variant="outline"
-                onClick={() => setIsAuthModalOpen(true)}
-                className="text-sm border-musify-purple/50 hover:bg-musify-purple/10 hover:text-musify-purple"
-              >
-                Sign in
-              </Button>
             ) : (
               <Button
                 onClick={() => setIsAuthModalOpen(true)}
