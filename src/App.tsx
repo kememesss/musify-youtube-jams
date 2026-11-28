@@ -13,8 +13,12 @@ import Artist from "./pages/Artist";
 import Library from "./pages/Library";
 import LikedSongs from "./pages/LikedSongs";
 import NotFound from "./pages/NotFound";
+import SpotifyCallback from "./pages/SpotifyCallback";
+import NowPlayingDock from "./components/NowPlayingDock";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -31,8 +35,11 @@ const App = () => (
                 <Route path="/artist/:artistId" element={<Artist />} />
                 <Route path="/library" element={<Library />} />
                 <Route path="/liked-songs" element={<LikedSongs />} />
+                <Route path="/callback/spotify" element={<SpotifyCallback />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              {/* Outside <Routes> so playback survives navigation */}
+              <NowPlayingDock />
             </BrowserRouter>
           </PlayerProvider>
         </MusicProvider>

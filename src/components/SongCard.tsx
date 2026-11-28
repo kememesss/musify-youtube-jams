@@ -2,36 +2,28 @@
 import React from "react";
 import { Song } from "../types/music";
 import { usePlayer } from "../contexts/PlayerContext";
-import { useAuth } from "../contexts/AuthContext";
 import { Heart, Play } from "lucide-react";
-import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 
 interface SongCardProps {
   song: Song;
   variant?: "default" | "compact" | "list";
+  /** The list this card belongs to; it becomes the play queue. */
+  list?: Song[];
 }
 
-const SongCard: React.FC<SongCardProps> = ({ song, variant = "default" }) => {
+const SongCard: React.FC<SongCardProps> = ({ song, variant = "default", list }) => {
   const { playSong, currentSong, isPlaying, toggleLike, isLiked } = usePlayer();
-  const { isAuthenticated, isVisitor } = useAuth();
-  
   const isCurrentlyPlaying = currentSong?.id === song.id && isPlaying;
   const isThisSongLiked = isLiked(song.id);
 
   const handlePlayClick = () => {
-    playSong(song);
+    playSong(song, list);
   };
 
   const handleLikeClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    
-    if (isVisitor) {
-      toast.error("Please log in to like songs");
-      return;
-    }
-    
-    toggleLike(song);
+    toggleLike(song); // likes are stored in this browser, guests included
   };
 
   if (variant === "compact") {

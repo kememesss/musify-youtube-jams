@@ -26,7 +26,7 @@ const Artist = () => {
 
   const handlePlayAll = () => {
     if (artistSongs.length > 0) {
-      playSong(artistSongs[0]); // Play the first song
+      playSong(artistSongs[0], artistSongs);
     }
   };
 
@@ -74,7 +74,7 @@ const Artist = () => {
         {artistSongs.length > 0 ? (
           <div className="flex flex-col gap-2">
             {artistSongs.map(song => (
-              <SongCard key={song.id} song={song} variant="list" />
+              <SongCard key={song.id} song={song} variant="list" list={artistSongs} />
             ))}
           </div>
         ) : (

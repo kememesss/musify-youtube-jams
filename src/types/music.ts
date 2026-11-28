@@ -15,21 +15,11 @@ export interface Song {
   youtubeId?: string;
   soundcloudUrl?: string;
   spotifyId?: string;
+  /** e.g. "spotify:track:4cOdK2wGLETKBW3PvgPWqT" */
+  spotifyUri?: string;
   mp3Url?: string;
   source: "youtube" | "soundcloud" | "spotify" | "mp3";
   duration?: string;
-}
-
-export interface User {
-  id: string;
-  username: string;
-  email: string;
-}
-
-export interface AuthState {
-  user: User | null;
-  isAuthenticated: boolean;
-  isVisitor: boolean;
 }
 
 export type PlayerState = {
@@ -40,9 +30,3 @@ export type PlayerState = {
   isShuffle: boolean;
   volume: number;
 };
-
-export interface PlaybackError {
-  source: "youtube" | "soundcloud" | "spotify" | "mp3";
-  message: string;
-  code?: string | number;
-}

@@ -9,9 +9,14 @@ import { usePlayer } from "../contexts/PlayerContext";
 import { Button } from "@/components/ui/button";
 import { Artist } from "@/types/music";
 import AuthModal from "@/components/AuthModal";
+import SongListSection from "@/components/SongListSection";
+import { useLikedOnPlatform } from "@/hooks/useCatalog";
+import { spotifyPicks } from "@/data/mockData";
 
 const Index = () => {
-  const { isAuthenticated, isVisitor } = useAuth();
+  const { isAuthenticated, isVisitor, accounts } = useAuth();
+  const ytLiked = useLikedOnPlatform("youtube");
+  const spSaved = useLikedOnPlatform("spotify");
   const { recommendedSongs, artists } = useMusic();
   const { likedSongs } = usePlayer();
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -32,7 +37,7 @@ const Index = () => {
         <div className="relative z-10 max-w-2xl">
           <h1 className="text-4xl font-bold mb-3">Welcome to Musify</h1>
           <p className="text-lg text-gray-200 mb-6">
-            Stream your favorite music from YouTube with a clean and modern interface.
+            Play music from YouTube and Spotify in one place. Link your accounts or listen as a guest.
           </p>
           {!isAuthenticated && !isVisitor && (
             <Button 
@@ -61,10 +66,41 @@ const Index = () => {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
           {recommendedSongs.map(song => (
-            <SongCard key={song.id} song={song} />
+            <SongCard key={song.id} song={song} list={recommendedSongs} />
           ))}
         </div>
       </section>
+
+      <SongListSection
+        title={
+          accounts.spotify?.tier === "premium"
+            ? "From Spotify"
+            : "From Spotify (plays in Spotify's player: previews unless you're signed in to Spotify)"
+        }
+        variant="grid"
+        songs={spotifyPicks}
+      />
+
+      {accounts.youtube && (
+        <SongListSection
+          title="Your YouTube likes"
+          variant="grid"
+          limit={6}
+          songs={ytLiked.data}
+          isLoading={ytLiked.isLoading}
+          error={ytLiked.error}
+        />
+      )}
+      {accounts.spotify && (
+        <SongListSection
+          title={`Your Spotify saved tracks${accounts.spotify.tier === "premium" ? "" : " (Spotify Free)"}`}
+          variant="grid"
+          limit={6}
+          songs={spSaved.data}
+          isLoading={spSaved.isLoading}
+          error={spSaved.error}
+        />
+      )}
 
       {/* Featured Artists */}
       <section className="mb-8">
@@ -78,15 +114,15 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Liked Songs - Only show if user has liked songs and is authenticated */}
-      {isAuthenticated && likedSongs.length > 0 && (
+      {/* Musify likes are stored locally, so guests see them too */}
+      {likedSongs.length > 0 && (
         <section className="mb-8">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-bold">Your Liked Songs</h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
             {likedSongs.slice(0, 6).map(song => (
-              <SongCard key={song.id} song={song} />
+              <SongCard key={song.id} song={song} list={likedSongs} />
             ))}
           </div>
         </section>

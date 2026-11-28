@@ -1,80 +1,103 @@
-
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import MainLayout from "../layouts/MainLayout";
-import SongCard from "../components/SongCard";
+import SongListSection from "../components/SongListSection";
+import PlaylistBrowser from "../components/PlaylistBrowser";
+import AuthModal from "../components/AuthModal";
 import { usePlayer } from "../contexts/PlayerContext";
 import { useAuth } from "../contexts/AuthContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import YTPlayer from "../components/YTPlayer";
+import { Button } from "@/components/ui/button";
+import { useLikedOnPlatform } from "@/hooks/useCatalog";
+import { Platform } from "@/types/accounts";
+
+const LinkPrompt: React.FC<{ platform: Platform; onLink: () => void; configured: boolean }> = ({
+  platform,
+  onLink,
+  configured,
+}) => (
+  <div className="rounded-lg border border-musify-light/20 bg-musify-darker p-6 text-center">
+    <h2 className="mb-2 text-lg font-medium">
+      Link {platform === "youtube" ? "YouTube" : "Spotify"} to see your library
+    </h2>
+    <p className="mb-4 text-sm text-gray-400">
+      {platform === "youtube"
+        ? "Your playlists and liked videos will appear here."
+        : "Your playlists and saved tracks will appear here. With Premium, they play as full tracks."}
+    </p>
+    <Button disabled={!configured} onClick={onLink} className="bg-musify-purple hover:bg-musify-purple-dark">
+      {configured ? `Link ${platform === "youtube" ? "YouTube" : "Spotify"}` : "Not configured"}
+    </Button>
+  </div>
+);
+
+const PlatformLibrary: React.FC<{ platform: Platform }> = ({ platform }) => {
+  const liked = useLikedOnPlatform(platform);
+  return (
+    <>
+      <SongListSection
+        title={platform === "youtube" ? "Liked videos" : "Saved tracks"}
+        songs={liked.data}
+        isLoading={liked.isLoading}
+        error={liked.error}
+        limit={20}
+      />
+      <h2 className="mb-4 text-xl font-medium">Playlists</h2>
+      <PlaylistBrowser platform={platform} />
+    </>
+  );
+};
 
 const Library = () => {
   const { likedSongs } = usePlayer();
-  const { isAuthenticated, isVisitor } = useAuth();
-  const [showAuthPrompt, setShowAuthPrompt] = useState(!isAuthenticated && !isVisitor);
-
-  useEffect(() => {
-    setShowAuthPrompt(!isAuthenticated && !isVisitor);
-  }, [isAuthenticated, isVisitor]);
+  const { accounts, configured, linkYouTube, linkSpotify, isAuthenticated, isVisitor } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
 
   return (
     <MainLayout>
-      <h1 className="text-2xl font-bold mb-6">Your Library</h1>
+      <h1 className="mb-6 text-2xl font-bold">Your Library</h1>
 
-      {showAuthPrompt ? (
-        <div className="bg-musify-darker border border-musify-light/20 rounded-lg p-6 text-center">
-          <h2 className="text-xl font-medium mb-2">Sign in to view your library</h2>
-          <p className="text-gray-400 mb-4">
-            Create an account or log in to save your favorite songs and access your library.
-          </p>
-          <div className="flex justify-center gap-4">
-            <a
-              href="/"
-              className="bg-musify-purple hover:bg-musify-purple-dark text-white py-2 px-6 rounded-full transition"
-            >
-              Sign in
-            </a>
-          </div>
+      {!isAuthenticated && !isVisitor && (
+        <div className="mb-6 rounded-lg border border-musify-light/20 bg-musify-darker p-4 text-sm">
+          <span className="text-gray-300">Link YouTube or Spotify, or continue as a guest. </span>
+          <button className="text-musify-purple underline" onClick={() => setAuthOpen(true)}>
+            Get started
+          </button>
         </div>
-      ) : (
-        <Tabs defaultValue="liked">
-          <TabsList className="mb-6">
-            <TabsTrigger value="liked">Liked Songs</TabsTrigger>
-            <TabsTrigger value="recent">Recently Played</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="liked">
-            {likedSongs.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4">
-                <div className="bg-gradient-to-r from-musify-purple/30 to-musify-light/10 p-6 rounded-lg mb-6">
-                  <h2 className="text-xl font-bold mb-1">Liked Songs</h2>
-                  <p className="text-gray-400">{likedSongs.length} songs</p>
-                </div>
-
-                <YTPlayer />
-
-                <div className="mt-6 flex flex-col gap-2">
-                  {likedSongs.map(song => (
-                    <SongCard key={song.id} song={song} variant="list" />
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="text-center py-10">
-                <p className="text-gray-400 mb-2">No liked songs yet</p>
-                <p className="text-sm text-gray-500">
-                  Start adding songs to your favorites by clicking the heart icon
-                </p>
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="recent">
-            <div className="text-center py-10">
-              <p className="text-gray-400">Your recently played songs will appear here</p>
-            </div>
-          </TabsContent>
-        </Tabs>
       )}
+
+      <Tabs defaultValue={accounts.spotify ? "spotify" : accounts.youtube ? "youtube" : "liked"}>
+        <TabsList className="mb-6">
+          <TabsTrigger value="liked">Liked in Musify</TabsTrigger>
+          <TabsTrigger value="youtube">YouTube</TabsTrigger>
+          <TabsTrigger value="spotify">Spotify</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="liked">
+          <SongListSection
+            title={`Liked Songs (${likedSongs.length})`}
+            songs={likedSongs}
+            emptyText="No liked songs yet. Tap the heart on any song. Likes are saved in this browser."
+          />
+        </TabsContent>
+
+        <TabsContent value="youtube">
+          {accounts.youtube ? (
+            <PlatformLibrary platform="youtube" />
+          ) : (
+            <LinkPrompt platform="youtube" configured={configured.youtube} onLink={() => void linkYouTube()} />
+          )}
+        </TabsContent>
+
+        <TabsContent value="spotify">
+          {accounts.spotify ? (
+            <PlatformLibrary platform="spotify" />
+          ) : (
+            <LinkPrompt platform="spotify" configured={configured.spotify} onLink={() => void linkSpotify()} />
+          )}
+        </TabsContent>
+      </Tabs>
+
+      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </MainLayout>
   );
 };
