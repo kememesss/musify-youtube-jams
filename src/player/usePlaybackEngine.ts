@@ -1,4 +1,4 @@
-import { RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { RefObject, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { toast } from "@/components/ui/sonner";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,6 +11,7 @@ import { createMp3Adapter } from "./adapters/mp3";
 import { createSoundCloudAdapter } from "./adapters/soundcloud";
 import { createSpotifySdkAdapter } from "./adapters/spotifySdk";
 import { createSpotifyEmbedAdapter } from "./adapters/spotifyEmbed";
+import { peekYouTubeMatch, rejectYouTubeMatch, resolveYouTubeMatch } from "./youtubeMatch";
 
 const factories: Record<AdapterKind, AdapterFactory> = {
   youtube: createYouTubeAdapter,
@@ -32,8 +33,14 @@ const LOAD_GRACE_MS = 2000;
 
 export function usePlaybackEngine(containerRef: RefObject<HTMLDivElement>) {
   const { currentSong, isPlaying, isLooping, volume, onTrackEnded, setPlaying } = usePlayer();
-  const { spotifyTier, tokenGetters } = useAuth();
+  const { accounts, spotifyTier, tokenGetters } = useAuth();
   const [error, setError] = useState<string | null>(null);
+  /** The current provider can't be reached at all; the dock offers a retry. */
+  const [unreachable, setUnreachable] = useState(false);
+  /** YouTube didn't load on this network, so stop sending Spotify tracks to it. */
+  const [youtubeBlocked, setYoutubeBlocked] = useState(false);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [, refreshMatch] = useReducer((n: number) => n + 1, 0);
 
   const adapterRef = useRef<PlayerAdapter | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -42,11 +49,38 @@ export function usePlaybackEngine(containerRef: RefObject<HTMLDivElement>) {
   const errorStreakRef = useRef(0);
 
   // Latest values for adapter callbacks, so they never act on stale state.
-  const live = useRef({ isLooping, isPlaying, volume, onTrackEnded, setPlaying, getSpotifyToken: tokenGetters.spotify });
-  live.current = { isLooping, isPlaying, volume, onTrackEnded, setPlaying, getSpotifyToken: tokenGetters.spotify };
+  const live = useRef({
+    isLooping,
+    isPlaying,
+    volume,
+    onTrackEnded,
+    setPlaying,
+    getSpotifyToken: tokenGetters.spotify,
+    matchedSongId: null as string | null,
+  });
 
-  const kind = currentSong ? adapterKindFor(currentSong, spotifyTier) : null;
-  const songKey = currentSong && kind ? `${currentSong.id}|${kind}` : null;
+  // Without a linked Spotify account a Spotify track is only a 30-second
+  // preview, so play the same song from YouTube instead when one can be found.
+  const wantsMatch = currentSong?.source === "spotify" && !accounts.spotify && !youtubeBlocked;
+  const match = wantsMatch && currentSong ? peekYouTubeMatch(currentSong) : null;
+  const resolving = wantsMatch && match === undefined;
+  const playSong = useMemo<Song | null>(
+    () => (currentSong && match ? { ...currentSong, source: "youtube", youtubeId: match } : currentSong),
+    [currentSong, match],
+  );
+
+  live.current = {
+    isLooping,
+    isPlaying,
+    volume,
+    onTrackEnded,
+    setPlaying,
+    getSpotifyToken: tokenGetters.spotify,
+    matchedSongId: match && currentSong ? currentSong.id : null,
+  };
+
+  const kind = playSong && !resolving ? adapterKindFor(playSong, spotifyTier) : null;
+  const songKey = playSong && kind ? `${playSong.id}|${kind}` : null;
 
   const destroyAdapter = useCallback(() => {
     adapterRef.current?.destroy();
@@ -81,8 +115,30 @@ export function usePlaybackEngine(containerRef: RefObject<HTMLDivElement>) {
           live.current.onTrackEnded();
         }
       },
-      onError: (message) => {
+      onError: (message, opts) => {
         if (!active()) return;
+        const { matchedSongId } = live.current;
+        if (opts?.unreachable) {
+          if (matchedSongId) {
+            // Changes the adapter kind, so the track reloads in Spotify's embed.
+            setYoutubeBlocked(true);
+            toast.info("YouTube isn't reachable on this network. Playing Spotify previews instead.");
+            return;
+          }
+          // Drop the dead player so the next track (or a retry) starts a fresh one.
+          destroyAdapter();
+          setError(message);
+          setUnreachable(true);
+          toast.error(message);
+          live.current.setPlaying(false);
+          return;
+        }
+        if (matchedSongId) {
+          // The matched video won't play here: fall back to Spotify's own player.
+          rejectYouTubeMatch(matchedSongId);
+          refreshMatch();
+          return;
+        }
         setError(message);
         toast.error(message);
         errorStreakRef.current += 1;
@@ -104,12 +160,29 @@ export function usePlaybackEngine(containerRef: RefObject<HTMLDivElement>) {
     });
     hostRef.current = host;
     return self;
-  }, [containerRef]);
+  }, [containerRef, destroyAdapter]);
 
   // Track changes and play/pause share one effect so a new track is loaded
   // exactly once (with autoplay) instead of load + a separate play() call.
   useEffect(() => {
-    if (!currentSong || !kind || !songKey) return;
+    if (!resolving || !currentSong) return;
+    adapterRef.current?.pause(); // the previous track shouldn't keep playing during the lookup
+    resetProgress();
+    setError(null);
+    setUnreachable(false);
+    let cancelled = false;
+    void resolveYouTubeMatch(currentSong, accounts.youtube ? tokenGetters.youtube : undefined).then(() => {
+      if (!cancelled) refreshMatch();
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Keyed on the song id; the token getter is stable enough for one lookup.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolving, currentSong?.id]);
+
+  useEffect(() => {
+    if (!playSong || !kind || !songKey) return;
 
     if (loadedKeyRef.current !== songKey) {
       loadedKeyRef.current = songKey;
@@ -118,9 +191,10 @@ export function usePlaybackEngine(containerRef: RefObject<HTMLDivElement>) {
         adapterRef.current = createAdapter(kind);
       }
       setError(null);
+      setUnreachable(false);
       resetProgress();
       loadedAtRef.current = Date.now();
-      void adapterRef.current?.load(currentSong, isPlaying);
+      void adapterRef.current?.load(playSong, isPlaying);
       return;
     }
 
@@ -128,9 +202,20 @@ export function usePlaybackEngine(containerRef: RefObject<HTMLDivElement>) {
     if (!a) return;
     if (isPlaying) a.play();
     else a.pause();
-    // currentSong/kind are captured through songKey.
+    // playSong/kind are captured through songKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [songKey, isPlaying, createAdapter, destroyAdapter]);
+  }, [songKey, isPlaying, retryNonce, createAdapter, destroyAdapter]);
+
+  /** Start the current track again from scratch, e.g. after the network changed. */
+  const retry = useCallback(() => {
+    destroyAdapter();
+    loadedKeyRef.current = null;
+    setError(null);
+    setUnreachable(false);
+    setYoutubeBlocked(false);
+    setRetryNonce((n) => n + 1);
+    live.current.setPlaying(true);
+  }, [destroyAdapter]);
 
   useEffect(() => {
     adapterRef.current?.setVolume(volume);
@@ -154,5 +239,5 @@ export function usePlaybackEngine(containerRef: RefObject<HTMLDivElement>) {
     };
   }, [destroyAdapter]);
 
-  return { error, kind };
+  return { error, kind, resolving, matched: Boolean(match), retry: unreachable ? retry : null };
 }

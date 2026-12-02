@@ -75,7 +75,9 @@ const Index = () => {
         title={
           accounts.spotify?.tier === "premium"
             ? "From Spotify"
-            : "From Spotify (plays in Spotify's player: previews unless you're signed in to Spotify)"
+            : accounts.spotify
+              ? "From Spotify (plays in Spotify's player)"
+              : "From Spotify (full songs play from YouTube when available, otherwise a Spotify preview)"
         }
         variant="grid"
         songs={spotifyPicks}

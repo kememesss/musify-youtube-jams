@@ -28,6 +28,8 @@ declare namespace YT {
     height?: string | number;
     width?: string | number;
     videoId?: string;
+    /** Embed origin, e.g. https://www.youtube-nocookie.com */
+    host?: string;
     playerVars?: Record<string, string | number>;
     events?: {
       onReady?: (e: PlayerEvent) => void;

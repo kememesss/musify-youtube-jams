@@ -111,6 +111,27 @@ export async function searchYouTube(q: string, getToken?: TokenGetter): Promise<
   return videosByIds(res.items.map((i) => i.id.videoId), getToken);
 }
 
+/**
+ * Best embeddable YouTube video for a free-text query such as "Artist - Title".
+ * Costs one search (100 quota units), so callers should cache the answer.
+ */
+export async function findYouTubeVideoId(q: string, getToken?: TokenGetter): Promise<string | null> {
+  const res = await ytFetch<{ items: { id: { videoId: string } }[] }>(
+    "search",
+    {
+      part: "snippet",
+      type: "video",
+      videoCategoryId: "10", // Music
+      videoEmbeddable: "true",
+      videoSyndicated: "true",
+      maxResults: "1",
+      q,
+    },
+    getToken,
+  );
+  return res.items[0]?.id.videoId ?? null;
+}
+
 export async function getYouTubeChannelName(getToken: TokenGetter): Promise<{ id: string; name: string; imageUrl?: string }> {
   const res = await ytFetch<{ items?: { id: string; snippet: { title: string; thumbnails: Thumbs } }[] }>(
     "channels",
