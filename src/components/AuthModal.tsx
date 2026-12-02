@@ -93,7 +93,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <UserRound className="mr-2 h-4 w-4" /> Continue as guest
           </Button>
           <p className="mt-2 text-center text-xs text-gray-400">
-            Guests can play YouTube (with YouTube's ads) and Spotify previews. Likes are saved in this browser.
+            Guests hear full songs through YouTube's player (with YouTube's ads), or a Spotify preview when a song isn't on YouTube. Likes are saved in this browser.
           </p>
         </div>
       </DialogContent>

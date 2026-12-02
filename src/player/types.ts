@@ -6,7 +6,8 @@ export interface AdapterCallbacks {
   /** The track is loaded and playing (or ready to play). */
   onReady: () => void;
   onEnded: () => void;
-  onError: (message: string) => void;
+  /** `unreachable`: the provider can't be reached at all, so skipping to another of its tracks won't help. */
+  onError: (message: string, opts?: { unreachable?: boolean }) => void;
   /** For adapters that know play/pause state changed outside Musify's controls (e.g. embed UI). */
   onPlayStateChange?: (playing: boolean) => void;
 }

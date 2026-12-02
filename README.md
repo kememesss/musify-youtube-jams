@@ -9,7 +9,7 @@ Ad-free listening is decided by each platform's own plan. Musify adds no ads of 
 
 | Mode | Library | Playback | Ads |
 |---|---|---|---|
-| Guest | Curated picks, YouTube search (needs API key) | YouTube embed; Spotify 30-second previews | YouTube's own |
+| Guest | Curated picks, YouTube search (needs API key) | YouTube embed. Spotify picks are looked up on YouTube and played in full there (needs API key; one cached search per song); otherwise Spotify 30-second previews | YouTube's own |
 | YouTube linked | + your playlists and liked videos | YouTube embed | YouTube decides (none for Premium users signed in to YouTube in the browser) |
 | Spotify Free | + Spotify search, playlists, saved tracks | Spotify's embed player | Spotify's own limits and ads |
 | Spotify Premium | same as Free | Full tracks via the Web Playback SDK | none |
